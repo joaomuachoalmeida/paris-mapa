@@ -14,7 +14,7 @@ async function tile(req){
 }
 async function app(req){
   const c = await caches.open(APP), stop = new AbortController(), t = setTimeout(() => stop.abort(), 4000);
-  try { const r = await fetch(req, {signal:stop.signal}); if (r.ok) c.put(req, r.clone()); return r; }
+  try { const r = await fetch(req, {signal:stop.signal, cache:"no-cache"}); if (r.ok) c.put(req, r.clone()); return r; }
   catch { return (await c.match(req, {ignoreSearch:true})) || Response.error(); }
   finally { clearTimeout(t); }
 }
