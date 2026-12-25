@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Paris perto de mim</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b3a78">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Paris">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Paris</h1><p id="status" role="status">A abrir o mapa…</p></header>
+<main>
+  <section id="mapbox">
+    <div id="map" aria-label="Mapa de Paris"></div>
+    <button id="locate" type="button">◎ Onde estou</button>
+  </section>
+  <section id="panel">
+    <div id="tools">
+      <input id="q" type="search" placeholder="Procurar um sítio" aria-label="Procurar um sítio" autocomplete="off">
+      <div id="chips" role="group" aria-label="Filtros"></div>
+    </div>
+    <p id="count"></p>
+    <ul id="list"></ul>
+    <footer>Horários recolhidos a 25 de dezembro de 2026. Muitos cafés mudam as horas nas festas, por isso confirma no Google antes de ires de longe. As distâncias são em linha reta.</footer>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="places.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

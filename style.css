@@ -1,0 +1,44 @@
+/* Inspirado nas placas de rua de Paris: esmalte azul com moldura verde */
+:root{color-scheme:light dark;--blue:#0b3a78;--green:#2f7d57;--bg:light-dark(#fff,#0c1626);--ink:light-dark(#10203a,#eaf0fa);--soft:light-dark(#52617a,#a5b4cc);--line:light-dark(#d9e0ec,#24344f);--chip:light-dark(#eaf0f9,#1a2a45);--link:light-dark(#0b3a78,#9cc3ff);--warn:light-dark(#9a3b00,#ffb27a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;overflow:hidden}
+header{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:var(--blue);color:#fff;border-bottom:4px solid var(--green)}
+h1{margin:0;font-size:24px;line-height:1.1}
+#status{margin:0;font-size:14px;line-height:1.3}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+#mapbox{position:relative;flex:0 0 44%}
+#map{position:absolute;inset:0;z-index:0;background:var(--chip)}
+#locate{position:absolute;right:12px;bottom:24px;z-index:2;background:var(--blue);color:#fff;border:2px solid #fff;box-shadow:0 2px 8px #0005}
+button,.go{min-height:44px;padding:8px 14px;border:0;border-radius:8px;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+#panel{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:env(safe-area-inset-bottom)}
+#tools{position:sticky;top:0;z-index:1;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+#q{display:block;width:calc(100% - 28px);margin:0 14px 8px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:2px 14px;scrollbar-width:none}
+#chips button{flex:none;background:var(--chip);color:var(--ink);font-weight:500}
+#chips button[aria-pressed=true]{background:var(--blue);color:#fff}
+#count{margin:10px 14px 0;color:var(--soft);font-size:14px}
+ul{list-style:none;margin:0;padding:0}
+li{border-bottom:1px solid var(--line)}
+.row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;width:100%;align-items:center;justify-content:initial;background:none;color:inherit;text-align:left;border-radius:0;font-weight:400;padding:11px 14px}
+.row b{display:block;font-size:16px}
+.row small{color:var(--soft);font-size:13px}
+.dist{font-weight:700;white-space:nowrap;font-size:15px}
+.ic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--c)}
+.closed{color:var(--warn)!important;font-weight:600}
+.done b{text-decoration:line-through;opacity:.65}
+.more{padding:0 14px 14px 62px}
+.more p{margin:0 0 8px}
+.warn{color:var(--warn);font-weight:600}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.go{background:var(--blue);color:#fff}
+.alt{background:var(--chip);color:var(--link)}
+footer{padding:16px 14px 24px;color:var(--soft);font-size:13px}
+.pin{width:32px;height:32px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 1px 4px #0007;display:grid;place-items:center;font-size:15px}
+.pin.sel{outline:4px solid var(--blue)}
+.pin.off,.pin.seen{opacity:.45}
+.far .pin:not(.sel){font-size:0;border-width:4px;background:var(--blue);transform:scale(.45)}
+.me{border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 0 0 7px #1677ff44,0 1px 5px #0008}
+@media(min-width:800px){main{flex-direction:row-reverse}#mapbox{flex:1}#panel{flex:0 0 400px}}
+@media(prefers-color-scheme:dark){.leaflet-tile-pane{filter:brightness(.75)}}
