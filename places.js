@@ -60,6 +60,7 @@ const PLACES = [
 {n:"Emily in Paris: Boulangerie Moderne",la:48.8455,lo:2.3442,c:"emily",m:1,d:"A padaria do pain au chocolat da Emily.",h:"seg–sex 7:00–20:00, sáb 8:00–15:00",x:[0]},
 {n:"Emily in Paris: restaurante do Gabriel",la:48.84541,lo:2.34431,c:"emily",m:1,d:"Na vida real é o italiano Terra Nera.",a:"18 Rue des Fossés Saint-Jacques"},
 {n:"Emily in Paris: agência Savoir",la:48.86327,lo:2.33807,c:"emily",m:1,d:"A praça do escritório da Emily, junto ao Palais Royal.",a:"Place de Valois"},
+{n:"Parc des Princes (estádio do PSG)",la:48.84136,lo:2.25307,c:"monumento",m:1,d:"A casa do PSG. Até 6 de janeiro tem o Winter in Paris, com escorregas de neve, escalada e visita ao estádio.",a:"24 Rue du Commandant Guilbaud",h:"visitas desde as 10:00, última partida às 17:00",w:"Compra bilhete em stadiumtour.psg.fr, desde 39 €. Confirma o teu dia, porque não há visitas em dias de jogo."},
 // ---------- Extras ----------
 {n:"Sainte-Chapelle",la:48.85539,lo:2.34499,c:"monumento",d:"Paredes inteiras de vitrais do século XIII. Vai num dia de sol.",w:"Reserva horário. Confirma no site as horas de dia 31."},
 {n:"Panthéon",la:48.84619,lo:2.34605,c:"monumento",d:"Pêndulo de Foucault e túmulos de Victor Hugo e Marie Curie.",w:"Dia 31 deverá fechar às 17:00."},
