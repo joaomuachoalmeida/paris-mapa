@@ -47,6 +47,15 @@ li.fixed{background:light-dark(#fff6dc,#2a2614);box-shadow:inset 4px 0 #ffb400}
 #grip::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--soft);opacity:.6}
 .low #mapbox{flex:1}
 .low #panel{display:none}
+.moving #mapbox{overflow:hidden}
+.moving #map{bottom:auto;height:var(--full)}
+.moving #panel{display:block;overflow:hidden}
+.glide #mapbox{transition:flex-basis .3s cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){.glide #mapbox{transition:none}}
+#grip{cursor:grab}
+#grip:active{cursor:grabbing}
+#grip::before{transition:width .15s,opacity .15s}
+#grip:active::before,.moving #grip::before{width:60px;opacity:1}
 .low #grip{padding-bottom:calc(8px + env(safe-area-inset-bottom));border-bottom:0}
 .me{border-radius:50%;background:#1677ff;border:3px solid #fff;box-shadow:0 0 0 7px #1677ff44,0 1px 5px #0008}
 @media(min-width:800px){main{flex-direction:row-reverse}#mapbox{flex:1}.low #panel,#panel{display:block;flex:0 0 400px}#grip{display:none}}

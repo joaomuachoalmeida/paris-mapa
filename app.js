@@ -12,7 +12,7 @@ const store = {
 };
 const seen = new Set(store.get("paris-seen", []));
 const fixed = new Set(store.get("paris-fixos", []));
-let filter = "todos", query = "", open = null, me = null, watching = null, follow = false;
+let filter = "todos", query = "", open = null, me = null, watching = null, follow = false, moving = false;
 
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 const attr = s => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -39,7 +39,7 @@ if (window.L) {
   const zoomed = () => $("map").classList.toggle("far", map.getZoom() < 14);
   map.on("zoomend", zoomed); zoomed();
   map.on("dragstart", () => follow = false);
-  map.on("moveend", () => { if (!inParis()) render() });
+  map.on("moveend", () => { if (!inParis() && !moving) render() });
 }
 function paintPin(i){
   const e = marks[i]?.getElement()?.firstChild; if (!e) return;
@@ -91,7 +91,8 @@ function reveal(i){
 }
 function select(i, fromMap){
   if (fromMap) {
-    setLow(false);
+    // Com a lista em baixo, sobe-a primeiro e só depois centra o mapa
+    if (main.classList.contains("low")) return slide(false, () => select(i, true));
     // Um afixado aparece no mapa mesmo fora do filtro: mostra-o também na lista
     if (!match(PLACES[i], i)) { query = $("q").value = ""; setFilter("todos"); }
   }
@@ -120,7 +121,7 @@ $("chips").addEventListener("click", e => {
 $("q").addEventListener("input", e => { query = e.target.value.trim(); open = null; render(); });
 
 // ---------- Baixar a lista ----------
-const main = $("panel").parentNode, grip = document.createElement("button");
+const main = $("panel").parentNode, box = $("mapbox"), grip = document.createElement("button");
 grip.id = "grip"; grip.type = "button"; grip.setAttribute("aria-controls", "panel");
 main.insertBefore(grip, $("panel"));
 function setLow(low){
@@ -128,18 +129,66 @@ function setLow(low){
   grip.textContent = low ? "Mostrar lista" : "Baixar lista";
   grip.setAttribute("aria-expanded", !low);
   store.set("paris-low", low);
-  if (map) map.invalidateSize({animate:false});
 }
-// Dá para tocar ou para arrastar
-let gripY = null, dragged = false;
-grip.addEventListener("pointerdown", e => { gripY = e.clientY; dragged = false; grip.setPointerCapture(e.pointerId); });
-grip.addEventListener("pointercancel", () => gripY = null);
-grip.addEventListener("pointerup", e => {
-  const d = gripY === null ? 0 : e.clientY - gripY; gripY = null;
-  if (Math.abs(d) > 20) { dragged = true; setLow(d > 0); setTimeout(() => dragged = false, 50); }
+const openH = () => main.clientHeight * .44, lowH = () => main.clientHeight - grip.offsetHeight;
+const setH = h => box.style.flex = "0 0 " + h + "px";
+let settle = null, after = null;
+// Enquanto desliza, o mapa fica já com a altura toda por baixo: assim não é redesenhado a cada passo
+function begin(){
+  const h = box.offsetHeight;
+  clearTimeout(settle); settle = null;
+  moving = true;
+  main.style.setProperty("--full", main.clientHeight + "px");
+  main.classList.add("moving"); main.classList.remove("glide");
+  setH(h);
+  if (map) map.invalidateSize({pan:false});
+  return h;
+}
+function finish(){
+  settle = null;
+  main.classList.remove("moving", "glide"); box.style.flex = "";
+  if (map) map.invalidateSize({pan:false});
+  moving = false; render();
+  const f = after; after = null; if (f) f();
+}
+function slide(low, then){
+  begin(); after = then || null;
+  setLow(low);
+  box.offsetHeight; // fixa a posição de partida antes de animar
+  main.classList.add("glide");
+  setH(low ? lowH() : openH());
+  settle = setTimeout(finish, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 320);
+}
+// Dá para tocar ou para arrastar; um gesto rápido decide pela direção, um lento pela posição
+let drag = null, dragged = false;
+grip.addEventListener("pointerdown", e => {
+  if (drag || e.button) return;
+  dragged = false; after = null;
+  drag = {y:e.clientY, h:null, last:e.clientY, t:e.timeStamp, v:0};
+  if (settle) { drag.h = begin(); dragged = true; } // apanha a barra a meio da animação
+  grip.setPointerCapture(e.pointerId);
 });
-grip.addEventListener("click", () => { if (!dragged) setLow(!main.classList.contains("low")); });
+grip.addEventListener("pointermove", e => {
+  if (!drag) return;
+  if (drag.h === null) { if (Math.abs(e.clientY - drag.y) < 6) return; drag.y = drag.last = e.clientY; drag.h = begin(); dragged = true; }
+  const dt = e.timeStamp - drag.t;
+  if (dt > 0) { drag.v = .6 * (e.clientY - drag.last) / dt + .4 * drag.v; drag.last = e.clientY; drag.t = e.timeStamp; }
+  const h = drag.h + e.clientY - drag.y, top = openH();
+  setH(Math.min(lowH(), h < top ? top - (top - h) * .2 : h));
+});
+function drop(e){
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.h === null) return;
+  const v = e.timeStamp - d.t > 80 ? 0 : d.v;
+  slide(Math.abs(v) > .35 ? v > 0 : box.offsetHeight > (openH() + lowH()) / 2);
+  setTimeout(() => dragged = false, 50);
+}
+grip.addEventListener("pointerup", drop);
+grip.addEventListener("pointercancel", drop);
+grip.addEventListener("click", () => { if (!dragged) slide(!main.classList.contains("low")); });
 setLow(store.get("paris-low", false));
+if (map) map.invalidateSize({animate:false});
 
 // ---------- GPS ----------
 const say = t => $("status").textContent = t;
