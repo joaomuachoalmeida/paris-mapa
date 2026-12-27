@@ -2,7 +2,8 @@
 const CATS = {
   comida:["🥐","Comida","#ffd9a0"], monumento:["🗼","Monumentos","#c9d8ff"], museu:["🎨","Museus","#f3c6dd"],
   vista:["📷","Vistas","#bfe8f2"], passeio:["🚶","Passeios","#cdeac0"], loja:["🛍️","Lojas","#e3d0f7"],
-  natal:["🎄","Natal","#ffc4bd"], emily:["❤️","Emily in Paris","#ffb3cd"]
+  natal:["🎄","Natal","#ffc4bd"], emily:["❤️","Emily in Paris","#ffb3cd"],
+  hotel:["🏨","Hotel","#ffe066"]
 };
 const $ = id => document.getElementById(id);
 const store = {
@@ -56,7 +57,7 @@ function match(p, i){
   if (query && !plain(p.n + " " + p.d + " " + (p.a || "")).includes(plain(query))) return false;
   if (filter === "todos") return true;
   if (filter === "minha") return !!p.m;
-  if (filter === "porver") return !seen.has(key(i)) && !p.off;
+  if (filter === "porver") return !seen.has(key(i)) && !p.off && p.c !== "hotel";
   return p.c === filter;
 }
 function render(){
