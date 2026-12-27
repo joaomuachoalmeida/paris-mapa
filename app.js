@@ -11,6 +11,7 @@ const store = {
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch {} }
 };
 const seen = new Set(store.get("paris-seen", []));
+const fixed = new Set(store.get("paris-fixos", []));
 let filter = "todos", query = "", open = null, me = null, watching = null, follow = false;
 
 const plain = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -44,6 +45,7 @@ function paintPin(i){
   const e = marks[i]?.getElement()?.firstChild; if (!e) return;
   e.style.setProperty("--c", CATS[PLACES[i].c][2]);
   e.classList.toggle("sel", open === i); e.classList.toggle("seen", seen.has(PLACES[i].n));
+  const f = fixed.has(PLACES[i].n); e.classList.toggle("fix", f); marks[i].setZIndexOffset(f ? 1000 : 0);
 }
 
 // ---------- Lista ----------
@@ -56,54 +58,88 @@ const key = i => PLACES[i].n;
 function match(p, i){
   if (query && !plain(p.n + " " + p.d + " " + (p.a || "")).includes(plain(query))) return false;
   if (filter === "todos") return true;
+  if (filter === "fixos") return fixed.has(key(i));
   if (filter === "minha") return !!p.m;
   if (filter === "porver") return !seen.has(key(i)) && !p.off && p.c !== "hotel";
   return p.c === filter;
 }
 function render(){
   const o = origin(), day = parisDay();
-  const hits = PLACES.map((p, i) => ({p, i, d:dist(o, p)})).filter(x => match(x.p, x.i)).sort((a, b) => (a.p.off || 0) - (b.p.off || 0) || a.d - b.d);
+  const hits = PLACES.map((p, i) => ({p, i, d:dist(o, p)})).filter(x => match(x.p, x.i)).sort((a, b) => fixed.has(key(b.i)) - fixed.has(key(a.i)) || (a.p.off || 0) - (b.p.off || 0) || a.d - b.d);
   $("count").textContent = (hits.length === 1 ? "1 sítio" : hits.length + " sítios") + (inParis() ? ", do mais perto para o mais longe" : ", a contar do centro do mapa");
   $("list").innerHTML = hits.map(({p, i, d}) => {
-    const shut = p.x?.includes(day), isOpen = open === i, s = seen.has(key(i));
+    const shut = p.x?.includes(day), isOpen = open === i, s = seen.has(key(i)), f = fixed.has(key(i));
     const q = encodeURIComponent(p.n.replace(/ \(.*/, "") + ", " + (p.a ? p.a + ", " : "") + "Paris");
     const sub = p.off ? '<small class="closed">Não está em Paris agora</small>'
       : shut ? '<small class="closed">Fecha hoje</small>' : "<small>" + CATS[p.c][1] + (p.m ? " · da tua lista" : "") + "</small>";
-    return `<li class="${s ? "done" : ""}" id="p${i}"><button type="button" class="row" data-i="${i}" aria-expanded="${isOpen}">
-      <span class="ic" style="--c:${CATS[p.c][2]}" aria-hidden="true">${CATS[p.c][0]}</span><span><b>${attr(p.n)}</b>${sub}</span><span class="dist">${fmt(d)}</span></button>
+    return `<li class="${s ? "done" : ""}${f ? " fixed" : ""}" id="p${i}"><button type="button" class="row" data-i="${i}" aria-expanded="${isOpen}">
+      <span class="ic" style="--c:${CATS[p.c][2]}" aria-hidden="true">${CATS[p.c][0]}</span><span><b>${f ? "📌 " : ""}${attr(p.n)}</b>${sub}</span><span class="dist">${fmt(d)}</span></button>
       ${isOpen ? `<div class="more"><p>${attr(p.d)}</p>${p.a ? `<p>${attr(p.a)}</p>` : ""}${p.h ? `<p>Horário habitual: ${attr(p.h)}</p>` : ""}${p.w ? `<p class="warn">${attr(p.w)}</p>` : ""}
       <div class="acts"><a class="go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.la},${p.lo}">Levar-me lá</a>
       <a class="go alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${q}">Ver no Google</a>
+      <button type="button" class="alt" data-fix="${i}">${f ? "Desafixar" : "📌 Afixar"}</button>
       <button type="button" class="alt" data-seen="${i}">${s ? "Desmarcar" : "Já visitei"}</button></div></div>` : ""}</li>`;
-  }).join("");
+  }).join("") || (filter === "fixos" && !query ? '<li class="empty">Ainda não afixaste nada. Abre um sítio e toca em “📌 Afixar”.</li>' : "");
   if (map) {
     const show = new Set(hits.map(h => h.i));
-    marks.forEach((m, i) => { show.has(i) ? m.addTo(map) : m.remove(); paintPin(i); });
+    marks.forEach((m, i) => { show.has(i) || fixed.has(key(i)) ? m.addTo(map) : m.remove(); paintPin(i); });
   }
 }
+function reveal(i){
+  const li = $("p" + i);
+  if (li) $("panel").scrollTop += li.getBoundingClientRect().top - $("tools").getBoundingClientRect().bottom;
+}
 function select(i, fromMap){
+  if (fromMap) {
+    setLow(false);
+    // Um afixado aparece no mapa mesmo fora do filtro: mostra-o também na lista
+    if (!match(PLACES[i], i)) { query = $("q").value = ""; setFilter("todos"); }
+  }
   open = open === i && !fromMap ? null : i;
   if (open !== null && map) { follow = false; map.setView([PLACES[i].la, PLACES[i].lo], Math.max(map.getZoom(), 15), {animate:false}); }
   render();
-  if (fromMap) {
-    const li = $("p" + i), panel = $("panel");
-    if (li) panel.scrollTop += li.getBoundingClientRect().top - $("tools").getBoundingClientRect().bottom;
-  }
+  if (fromMap) reveal(i);
 }
 $("list").addEventListener("click", e => {
-  const s = e.target.closest("[data-seen]"), r = e.target.closest("[data-i]");
+  const s = e.target.closest("[data-seen]"), r = e.target.closest("[data-i]"), f = e.target.closest("[data-fix]");
   if (s) { const k = key(+s.dataset.seen); seen.has(k) ? seen.delete(k) : seen.add(k); store.set("paris-seen", [...seen]); render(); }
+  else if (f) { const i = +f.dataset.fix, k = key(i); fixed.has(k) ? fixed.delete(k) : fixed.add(k); store.set("paris-fixos", [...fixed]); render(); reveal(i); }
   else if (r) select(+r.dataset.i, false);
 });
-const chips = [["todos","Todos"],["minha","⭐ A minha lista"],["porver","Por visitar"], ...Object.entries(CATS).map(([k, v]) => [k, v[0] + " " + v[1]])];
+const chips = [["todos","Todos"],["fixos","📌 Afixados"],["minha","⭐ A minha lista"],["porver","Por visitar"], ...Object.entries(CATS).map(([k, v]) => [k, v[0] + " " + v[1]])];
 $("chips").innerHTML = chips.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === filter}">${t}</button>`).join("");
+function setFilter(f){
+  filter = f;
+  for (const c of $("chips").children) c.setAttribute("aria-pressed", c.dataset.f === f);
+}
 $("chips").addEventListener("click", e => {
   const b = e.target.closest("[data-f]"); if (!b) return;
-  filter = b.dataset.f; open = null;
-  for (const c of $("chips").children) c.setAttribute("aria-pressed", c === b);
+  setFilter(b.dataset.f); open = null;
   render(); $("panel").scrollTop = 0;
 });
 $("q").addEventListener("input", e => { query = e.target.value.trim(); open = null; render(); });
+
+// ---------- Baixar a lista ----------
+const main = $("panel").parentNode, grip = document.createElement("button");
+grip.id = "grip"; grip.type = "button"; grip.setAttribute("aria-controls", "panel");
+main.insertBefore(grip, $("panel"));
+function setLow(low){
+  main.classList.toggle("low", low);
+  grip.textContent = low ? "Mostrar lista" : "Baixar lista";
+  grip.setAttribute("aria-expanded", !low);
+  store.set("paris-low", low);
+  if (map) map.invalidateSize({animate:false});
+}
+// Dá para tocar ou para arrastar
+let gripY = null, dragged = false;
+grip.addEventListener("pointerdown", e => { gripY = e.clientY; dragged = false; grip.setPointerCapture(e.pointerId); });
+grip.addEventListener("pointercancel", () => gripY = null);
+grip.addEventListener("pointerup", e => {
+  const d = gripY === null ? 0 : e.clientY - gripY; gripY = null;
+  if (Math.abs(d) > 20) { dragged = true; setLow(d > 0); setTimeout(() => dragged = false, 50); }
+});
+grip.addEventListener("click", () => { if (!dragged) setLow(!main.classList.contains("low")); });
+setLow(store.get("paris-low", false));
 
 // ---------- GPS ----------
 const say = t => $("status").textContent = t;
