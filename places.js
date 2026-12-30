@@ -3,6 +3,7 @@
 const PLACES = [
 // ---------- Hotel ----------
 {n:"ibis Paris 17 Clichy-Batignolles",la:48.89232,lo:2.31474,c:"hotel",m:1,d:"Hotel no 17.º. Metro mais perto: Brochant (linha 13) e Porte de Clichy (linhas 13 e 14, RER C).",a:"10 Rue Bernard Buffet"},
+{n:"ibis budget Paris Porte de la Chapelle – Aréna",la:48.90176,lo:2.36033,c:"hotel",m:1,d:"Hotel no 18.º, junto à Arena. Metro mais perto: Porte de la Chapelle (linha 12), a uns 8 minutos a pé.",a:"7 Impasse Marteau"},
 // ---------- A tua lista: comida ----------
 {n:"Carette (Trocadéro)",la:48.86372,lo:2.28724,c:"comida",m:1,d:"Salão de chá clássico. Conhecido pelo chocolate quente, macarons e brunch.",h:"7:30–24:00"},
 {n:"Carette (Place des Vosges)",la:48.85635,lo:2.36547,c:"comida",m:1,d:"A mesma casa, debaixo das arcadas da praça.",a:"25 Place des Vosges"},

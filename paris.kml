@@ -2,6 +2,7 @@
 <kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Paris</name>
 <Folder><name>A minha lista</name>
 <Placemark><name>ibis Paris 17 Clichy-Batignolles</name><description>Hotel no 17.º. 10 Rue Bernard Buffet. Metro Brochant ou Porte de Clichy.</description><Point><coordinates>2.31474,48.89232</coordinates></Point></Placemark>
+<Placemark><name>ibis budget Paris Porte de la Chapelle – Aréna</name><description>Hotel no 18.º, junto à Arena. 7 Impasse Marteau. Metro Porte de la Chapelle (linha 12).</description><Point><coordinates>2.36033,48.90176</coordinates></Point></Placemark>
 <Placemark><name>Carette (Trocadéro)</name><description>Salão de chá clássico. Conhecido pelo chocolate quente, macarons e brunch. 7:30–24:00</description><Point><coordinates>2.28724,48.86372</coordinates></Point></Placemark>
 <Placemark><name>Carette (Place des Vosges)</name><description>A mesma casa, debaixo das arcadas da praça.</description><Point><coordinates>2.36547,48.85635</coordinates></Point></Placemark>
 <Placemark><name>Carette (Montmartre)</name><description>Ao lado da Place du Tertre.</description><Point><coordinates>2.3409,48.88629</coordinates></Point></Placemark>
